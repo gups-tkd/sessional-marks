@@ -1,0 +1,24 @@
+{
+  "name": "बोर्ड सत्रांक कैलकुलेटर (कक्षा 5 व 8)",
+  "short_name": "सत्रांक 5-8",
+  "description": "राजस्थान बोर्ड कक्षा 5 व 8 सत्रांक गणना ऑफ़लाइन एप्प",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F2B5B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
