@@ -65,7 +65,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
     }
 
@@ -106,19 +106,32 @@
     .btn:hover { opacity: 0.9; }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: #FFF; }
-    table { width: 100%; border-collapse: collapse; min-width: 1150px; font-size: 0.8rem; }
-    th, td { border: 1px solid #888; padding: 4px 3px; text-align: center; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; font-size: 0.82rem; }
+    th, td { border: 1px solid #888; padding: 5px 4px; text-align: center; vertical-align: middle; }
     th { background: var(--navy); color: #FFFFFF; font-weight: 700; line-height: 1.25; }
-    .sub-th { background: #1B3B73; font-size: 0.76rem; }
+    .sub-th { background: #1B3B73; font-size: 0.78rem; }
     .max-th { background: #FFE0B2; color: #000000; font-weight: 800; font-size: 0.8rem; }
     tr:nth-child(even) { background: #F9FBFD; }
 
     td input[type="text"] { min-width: 105px; padding: 4px 5px; font-size: 0.82rem; }
-    td input[type="number"] { width: 44px; padding: 4px 2px; text-align: center; font-size: 0.82rem; }
+    td input[type="number"] { width: 52px; padding: 4px 2px; text-align: center; font-size: 0.84rem; }
     .sr-input { width: 62px !important; min-width: 62px !important; }
-    .rem-input { width: 80px !important; min-width: 80px !important; }
+    .rem-input { width: 110px !important; min-width: 90px !important; }
     .calc-cell { font-weight: 700; background: #EEF3FA; color: var(--navy); }
     .total-cell { font-weight: 800; background: #FFF3E0; color: #BF360C; font-size: 0.88rem; }
+    .grade-cell { font-weight: 800; background: #E8F5E9; color: #1B5E20; font-size: 0.9rem; }
+
+    .grade-note {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #FFF8E1;
+      border: 1px solid #FFB300;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #333;
+      display: none;
+    }
 
     .status-bar {
       font-size: 0.85rem;
@@ -127,25 +140,26 @@
       margin-left: auto;
     }
 
-    .print-header { display: none; text-align: center; margin-bottom: 8px; }
-    .print-footer { display: none; margin-top: 28px; justify-content: space-between; font-weight: 700; font-size: 12px; }
+    .print-header { display: none; text-align: center; margin-bottom: 10px; }
+    .print-footer { display: none; margin-top: 32px; justify-content: space-between; font-weight: 700; font-size: 12px; }
 
     @media (max-width: 600px) {
       .header-text { text-align: center; }
     }
 
     @media print {
-      @page { size: A4 landscape; margin: 7mm; }
+      @page { size: A4 landscape; margin: 8mm; }
       header, .no-print, .toolbar, .card { display: none !important; }
       .print-header { display: block !important; }
       .print-footer { display: flex !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .table-wrap { border: none; overflow: visible; }
-      table { min-width: 100%; font-size: 10px; }
+      table { min-width: 100%; font-size: 11px; }
       th, .sub-th { background: #E6E6E6 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
       .max-th { background: #F2F2F2 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
-      .calc-cell, .total-cell { background: #F8F8F8 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
-      td input { border: none !important; background: transparent !important; padding: 0 !important; width: auto !important; min-width: 0 !important; font-size: 10px !important; }
+      .calc-cell, .total-cell, .grade-cell { background: #F8F8F8 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+      .grade-note { background: #F5F5F5 !important; border: 1px solid #999 !important; font-size: 11px; }
+      td input { border: none !important; background: transparent !important; padding: 0 !important; width: auto !important; min-width: 0 !important; font-size: 11px !important; }
       .del-col { display: none !important; }
     }
   </style>
@@ -187,6 +201,10 @@
         <input type="text" id="udiseCode" placeholder="08151408901" oninput="updatePrintHeader()">
       </div>
       <div>
+        <label for="blockDist">ब्लॉक व जिला</label>
+        <input type="text" id="blockDist" placeholder="ब्लॉक: पीपाड़ शहर, जिला: जोधपुर" oninput="updatePrintHeader()">
+      </div>
+      <div>
         <label for="workingDays">कुल कार्य दिवस</label>
         <input type="number" id="workingDays" value="200" min="1" oninput="recalcAll()">
       </div>
@@ -200,6 +218,7 @@
   <div class="toolbar no-print">
     <button class="btn btn-outline active" id="viewDetailBtn" onclick="setView('detail')">📋 विषयवार सत्रांक प्रपत्र</button>
     <button class="btn btn-outline" id="viewSummaryBtn" onclick="setView('summary')">📊 समेकित शीट (सभी विषय)</button>
+    <button class="btn btn-outline" id="viewSchoolBtn" onclick="setView('school')">🎨 विद्यालय स्तरीय विषय (100 अंक)</button>
     <button class="btn btn-orange" onclick="addStudent()">+ विद्यार्थी जोड़ें</button>
     <button class="btn btn-green" onclick="triggerBulkUpload()">📤 एक्सेल से बल्क ऐड</button>
     <button class="btn btn-outline" onclick="downloadSampleExcel()">📄 सैंपल एक्सेल</button>
@@ -215,8 +234,9 @@
   </div>
 
   <div class="print-header" id="printHeader">
-    <h2 style="margin:0; font-size:16px;" id="pSchool">राजकीय उच्च प्राथमिक विद्यालय</h2>
-    <p style="margin:4px 0; font-size:12px; font-weight:700;" id="pSub"></p>
+    <h2 style="margin:0; font-size:17px;" id="pSchool">राजकीय उच्च प्राथमिक विद्यालय</h2>
+    <p style="margin:3px 0; font-size:12px;" id="pMeta"></p>
+    <p style="margin:4px 0; font-size:13px; font-weight:700;" id="pSub"></p>
   </div>
 
   <div class="table-wrap">
@@ -226,7 +246,12 @@
     </table>
   </div>
 
-  <div class="print-footer">
+  <!-- 5-पॉइंट ग्रेड स्केल नोट (विद्यालय स्तरीय विषय के लिए) -->
+  <div class="grade-note" id="gradeNote">
+    5-पॉइंट ग्रेड स्केल: A (81-100) &nbsp;|&nbsp; B (61-80) &nbsp;|&nbsp; C (41-60) &nbsp;|&nbsp; D (33-40) &nbsp;|&nbsp; E (0-32)
+  </div>
+
+  <div class="print-footer" id="printFooter">
     <div>विषय अध्यापक के हस्ताक्षर</div>
     <div>कक्षाध्यापक के हस्ताक्षर</div>
     <div>संस्था प्रधान के हस्ताक्षर व मुहर</div>
@@ -285,13 +310,19 @@
     }
   };
 
+  const SCHOOL_SUBS = [
+    { key: 'art', name: 'कला शिक्षा' },
+    { key: 'phe', name: 'शारीरिक एवं स्वास्थ्य शिक्षा' },
+    { key: 'we',  name: 'कार्यानुभव' }
+  ];
+
   let dataStore = {
-    meta: { schoolName: '', udiseCode: '', workingDays: 200, sessionYear: '2026-27' },
+    meta: { schoolName: '', udiseCode: '', blockDist: '', workingDays: 200, sessionYear: '2026-27' },
     '5': [],
     '8': []
   };
   let isLocked = false;
-  let currentView = 'detail';
+  let currentView = 'detail'; // 'detail', 'summary', 'school'
 
   document.addEventListener('wheel', function(e) {
     if (document.activeElement.type === 'number') {
@@ -300,7 +331,16 @@
   });
 
   function createEmptyStudent(cls, sr = '', name = '', father = '') {
-    const stu = { sr: String(sr || ''), name: String(name || ''), father: String(father || ''), attDays: 180, remarks: {}, marks: {} };
+    const stu = {
+      sr: String(sr || ''),
+      name: String(name || ''),
+      father: String(father || ''),
+      attDays: 180,
+      remarks: {},
+      marks: {},
+      schoolMarks: { art: 85, phe: 88, we: 84 },
+      schoolRemark: ''
+    };
     CONFIG[cls].subjects.forEach(sub => {
       stu.marks[sub.key] = {};
       stu.remarks[sub.key] = '';
@@ -309,6 +349,11 @@
       });
     });
     return stu;
+  }
+
+  function ensureSchoolFields(stu) {
+    if (!stu.schoolMarks) stu.schoolMarks = { art: 85, phe: 88, we: 84 };
+    if (stu.schoolRemark === undefined) stu.schoolRemark = '';
   }
 
   function init() {
@@ -321,6 +366,7 @@
     }
     document.getElementById('schoolName').value = dataStore.meta.schoolName || '';
     document.getElementById('udiseCode').value = dataStore.meta.udiseCode || '';
+    document.getElementById('blockDist').value = dataStore.meta.blockDist || '';
     document.getElementById('workingDays').value = dataStore.meta.workingDays || 200;
     document.getElementById('sessionYear').value = dataStore.meta.sessionYear || '2026-27';
     onClassChange();
@@ -353,7 +399,9 @@
     currentView = v;
     document.getElementById('viewDetailBtn').classList.toggle('active', v === 'detail');
     document.getElementById('viewSummaryBtn').classList.toggle('active', v === 'summary');
+    document.getElementById('viewSchoolBtn').classList.toggle('active', v === 'school');
     document.getElementById('subjectBox').style.display = (v === 'detail') ? 'block' : 'none';
+    document.getElementById('gradeNote').style.display = (v === 'school') ? 'block' : 'none';
     renderTable();
   }
 
@@ -368,6 +416,16 @@
       if (pct >= 65) return 3;
       return 0;
     }
+  }
+
+  // 5-पॉइंट ग्रेड स्केल: A (81-100), B (61-80), C (41-60), D (33-40), E (0-32)
+  function get5PointGrade(m) {
+    const num = parseFloat(m) || 0;
+    if (num >= 81) return 'A';
+    if (num >= 61) return 'B';
+    if (num >= 41) return 'C';
+    if (num >= 33) return 'D';
+    return 'E';
   }
 
   function getSubjectSum(cls, stu, subKey) {
@@ -386,19 +444,41 @@
     const subName = subSel.options[subSel.selectedIndex]?.text || '';
     const school = document.getElementById('schoolName').value || 'राजकीय उच्च प्राथमिक विद्यालय';
     const udise = document.getElementById('udiseCode').value;
+    const blockDist = document.getElementById('blockDist').value;
     const sess = document.getElementById('sessionYear').value;
     const wd = document.getElementById('workingDays').value;
-    document.getElementById('pSchool').textContent = school + (udise ? ` (UDISE: ${udise})` : '');
-    const viewTitle = currentView === 'detail' ? `विषय: ${subName}` : 'समेकित सत्रांक शीट (सभी विषय)';
-    document.getElementById('pSub').textContent = `कक्षा ${cls} | ${form} | ${viewTitle} | सत्र: ${sess} | कुल कार्य दिवस: ${wd}`;
+
+    document.getElementById('pSchool').textContent = school;
+    let metaParts = [];
+    if (udise) metaParts.push(`कोड: ${udise}`);
+    if (blockDist) metaParts.push(blockDist);
+    metaParts.push(`सत्र: ${sess}`);
+    document.getElementById('pMeta').textContent = metaParts.join(' | ');
+
+    if (currentView === 'school') {
+      document.getElementById('pSub').textContent = `कक्षा-${cls} बोर्ड - विद्यालय स्तरीय विषय मूल्यांकन प्रपत्र (पूर्णांक 100 व 5-पॉइंट ग्रेड) | कला शिक्षा, शारीरिक एवं स्वास्थ्य शिक्षा, कार्यानुभव (शालादर्पण/PSP ऑनलाइन प्रविष्टि हेतु)`;
+      document.getElementById('printFooter').innerHTML = `
+        <div>हस्ताक्षर कक्षाध्यापक</div>
+        <div>दिनांक: ____/____/2027</div>
+        <div>हस्ताक्षर एवं मोहर संस्था प्रधान</div>`;
+    } else {
+      const viewTitle = currentView === 'detail' ? `विषय: ${subName}` : 'समेकित सत्रांक शीट (सभी विषय)';
+      document.getElementById('pSub').textContent = `कक्षा ${cls} | ${form} | ${viewTitle} | कुल कार्य दिवस: ${wd}`;
+      document.getElementById('printFooter').innerHTML = `
+        <div>विषय अध्यापक के हस्ताक्षर</div>
+        <div>कक्षाध्यापक के हस्ताक्षर</div>
+        <div>संस्था प्रधान के हस्ताक्षर व मुहर</div>`;
+    }
   }
 
   function renderTable() {
     updatePrintHeader();
     if (currentView === 'detail') {
       renderDetailTable();
-    } else {
+    } else if (currentView === 'summary') {
       renderSummaryTable();
+    } else {
+      renderSchoolSubjectsTable();
     }
   }
 
@@ -531,6 +611,72 @@
     document.getElementById('tableBody').innerHTML = bodyHtml;
   }
 
+  // ===== विद्यालय स्तरीय विषय मूल्यांकन प्रपत्र (100 अंक व 5-पॉइंट ग्रेड) =====
+  function renderSchoolSubjectsTable() {
+    const cls = document.getElementById('classSelect').value;
+    const students = dataStore[cls];
+
+    let h1 = `<tr>
+      <th rowspan="2">क्र.सं.</th>
+      <th rowspan="2">नामांक /<br>रोल नं.</th>
+      <th rowspan="2">छात्र / छात्रा का नाम</th>
+      <th rowspan="2">पिता का नाम</th>
+      <th colspan="2">कला शिक्षा</th>
+      <th colspan="2">शारीरिक एवं स्वास्थ्य शिक्षा</th>
+      <th colspan="2">कार्यानुभव</th>
+      <th rowspan="2">विशेष विवरण</th>
+      <th rowspan="2" class="del-col">हटाएँ</th>
+    </tr>
+    <tr>
+      <th class="sub-th">अंक (/100)</th><th class="sub-th">ग्रेड</th>
+      <th class="sub-th">अंक (/100)</th><th class="sub-th">ग्रेड</th>
+      <th class="sub-th">अंक (/100)</th><th class="sub-th">ग्रेड</th>
+    </tr>`;
+    document.getElementById('tableHead').innerHTML = h1;
+
+    let bodyHtml = '';
+    students.forEach((stu, idx) => {
+      ensureSchoolFields(stu);
+      const dis = isLocked ? 'disabled' : '';
+      bodyHtml += `<tr>
+        <td>${idx + 1}</td>
+        <td><input type="text" class="sr-input" value="${stu.sr || ''}" ${dis} oninput="updateField(${idx},'sr',this.value)"></td>
+        <td><input type="text" value="${stu.name || ''}" ${dis} oninput="updateField(${idx},'name',this.value)"></td>
+        <td><input type="text" value="${stu.father || ''}" ${dis} oninput="updateField(${idx},'father',this.value)"></td>`;
+
+      SCHOOL_SUBS.forEach(sub => {
+        const val = stu.schoolMarks[sub.key] ?? 0;
+        const gr = get5PointGrade(val);
+        bodyHtml += `
+          <td><input type="number" min="0" max="100" value="${val}" ${dis} oninput="updateSchoolMark(${idx},'${sub.key}',this)"></td>
+          <td class="grade-cell" id="sgr_${idx}_${sub.key}">${gr}</td>`;
+      });
+
+      bodyHtml += `
+        <td><input type="text" class="rem-input" value="${stu.schoolRemark || ''}" ${dis} oninput="updateSchoolRemark(${idx},this.value)"></td>
+        <td class="del-col"><button class="btn btn-red" style="padding:4px 7px;" ${dis} onclick="deleteStudent(${idx})">✖</button></td>
+      </tr>`;
+    });
+    document.getElementById('tableBody').innerHTML = bodyHtml;
+  }
+
+  function updateSchoolMark(idx, key, inputEl) {
+    const cls = document.getElementById('classSelect').value;
+    let num = parseFloat(inputEl.value) || 0;
+    if (num < 0) { num = 0; inputEl.value = 0; }
+    if (num > 100) { num = 100; inputEl.value = 100; }
+    ensureSchoolFields(dataStore[cls][idx]);
+    dataStore[cls][idx].schoolMarks[key] = num;
+    document.getElementById(`sgr_${idx}_${key}`).textContent = get5PointGrade(num);
+  }
+
+  function updateSchoolRemark(idx, val) {
+    const cls = document.getElementById('classSelect').value;
+    ensureSchoolFields(dataStore[cls][idx]);
+    dataStore[cls][idx].schoolRemark = val;
+  }
+  // =========================================================================
+
   // ===== एक्सेल बल्क ऐड (Excel / CSV Bulk Upload) =====
   function triggerBulkUpload() {
     if (isLocked) return alert('पहले डेटा अनलॉक करें!');
@@ -650,20 +796,14 @@
   function updateCell(idx, subKey, colKey, maxVal, inputEl) {
     const cls = document.getElementById('classSelect').value;
     let num = parseFloat(inputEl.value) || 0;
-    if (num < 0) {
-      num = 0;
-      inputEl.value = 0;
-    }
-    if (num > maxVal) {
-      num = maxVal;
-      inputEl.value = maxVal;
-    }
+    if (num < 0) { num = 0; inputEl.value = 0; }
+    if (num > maxVal) { num = maxVal; inputEl.value = maxVal; }
     dataStore[cls][idx].marks[subKey][colKey] = num;
     recalcRow(idx);
   }
 
   function recalcRow(idx) {
-    if (currentView !== 'detail') return renderSummaryTable();
+    if (currentView !== 'detail') return renderTable();
     const cls = document.getElementById('classSelect').value;
     const subKey = document.getElementById('subjectSelect').value;
     const stu = dataStore[cls][idx];
@@ -682,7 +822,7 @@
   }
 
   function recalcAll() {
-    if (currentView === 'summary') return renderSummaryTable();
+    if (currentView !== 'detail') return renderTable();
     const cls = document.getElementById('classSelect').value;
     dataStore[cls].forEach((_, idx) => recalcRow(idx));
     updatePrintHeader();
@@ -716,6 +856,7 @@
     dataStore.meta = {
       schoolName: document.getElementById('schoolName').value,
       udiseCode: document.getElementById('udiseCode').value,
+      blockDist: document.getElementById('blockDist').value,
       workingDays: document.getElementById('workingDays').value,
       sessionYear: document.getElementById('sessionYear').value
     };
@@ -731,7 +872,18 @@
     const wd = Math.max(1, parseFloat(document.getElementById('workingDays').value) || 200);
     let rows = [];
 
-    if (currentView === 'detail') {
+    if (currentView === 'school') {
+      let headers = ['क्र.सं.', 'नामांक/रोल नं.', 'छात्र/छात्रा का नाम', 'पिता का नाम', 'कला शिक्षा (100)', 'कला ग्रेड', 'शारीरिक एवं स्वास्थ्य शिक्षा (100)', 'शारीरिक ग्रेड', 'कार्यानुभव (100)', 'कार्यानुभव ग्रेड', 'विशेष विवरण'];
+      rows.push(headers.join(','));
+      dataStore[cls].forEach((stu, idx) => {
+        ensureSchoolFields(stu);
+        const a = stu.schoolMarks.art || 0;
+        const p = stu.schoolMarks.phe || 0;
+        const w = stu.schoolMarks.we || 0;
+        rows.push([idx + 1, `"${stu.sr || ''}"`, `"${stu.name || ''}"`, `"${stu.father || ''}"`, a, get5PointGrade(a), p, get5PointGrade(p), w, get5PointGrade(w), `"${stu.schoolRemark || ''}"`].join(','));
+      });
+      downloadCSV(rows.join('\n'), `Class_${cls}_School_Level_Subjects_100.csv`);
+    } else if (currentView === 'detail') {
       const subKey = document.getElementById('subjectSelect').value;
       let headers = ['क्र.सं.', 'नामांक/रोल नं.', 'विद्यार्थी का नाम', 'पिता का नाम', 'उपस्थिति दिवस', 'उपस्थिति %'];
       cfg.cols.forEach(c => headers.push(c.label.replace(/<br>/g, ' ') + ` (${c.max})`));
