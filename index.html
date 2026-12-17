@@ -8,6 +8,8 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="theme-color" content="#0F2B5B">
+  <!-- Excel (.xlsx / .xls) पढ़ने के लिए SheetJS लाइब्रेरी -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --navy: #0F2B5B;
@@ -22,7 +24,7 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
     body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
 
-    /* नंबर स्पिन बटन हटाना (गलत डेटा से बचाव) */
+    /* नंबर स्पिन बटन हटाना */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type=number] { -moz-appearance: textfield; }
@@ -51,7 +53,7 @@
     header h1 { margin: 0; font-size: 1.35rem; }
     header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
 
-    .container { max-width: 1400px; margin: 14px auto; padding: 0 12px; }
+    .container { max-width: 1440px; margin: 14px auto; padding: 0 12px; }
 
     .card {
       background: var(--light);
@@ -63,7 +65,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
     }
 
@@ -87,11 +89,11 @@
       align-items: center;
     }
     .btn {
-      padding: 8px 13px;
+      padding: 8px 12px;
       border: none;
       border-radius: 5px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
       color: #FFFFFF;
       background: var(--navy);
@@ -104,17 +106,17 @@
     .btn:hover { opacity: 0.9; }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: #FFF; }
-    table { width: 100%; border-collapse: collapse; min-width: 1050px; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; min-width: 1150px; font-size: 0.8rem; }
     th, td { border: 1px solid #888; padding: 4px 3px; text-align: center; vertical-align: middle; }
     th { background: var(--navy); color: #FFFFFF; font-weight: 700; line-height: 1.25; }
     .sub-th { background: #1B3B73; font-size: 0.76rem; }
     .max-th { background: #FFE0B2; color: #000000; font-weight: 800; font-size: 0.8rem; }
     tr:nth-child(even) { background: #F9FBFD; }
 
-    td input[type="text"] { min-width: 110px; padding: 4px 5px; font-size: 0.82rem; }
-    td input[type="number"] { width: 46px; padding: 4px 2px; text-align: center; font-size: 0.82rem; }
+    td input[type="text"] { min-width: 105px; padding: 4px 5px; font-size: 0.82rem; }
+    td input[type="number"] { width: 44px; padding: 4px 2px; text-align: center; font-size: 0.82rem; }
     .sr-input { width: 62px !important; min-width: 62px !important; }
-    .rem-input { width: 85px !important; min-width: 85px !important; }
+    .rem-input { width: 80px !important; min-width: 80px !important; }
     .calc-cell { font-weight: 700; background: #EEF3FA; color: var(--navy); }
     .total-cell { font-weight: 800; background: #FFF3E0; color: #BF360C; font-size: 0.88rem; }
 
@@ -159,7 +161,6 @@
 </header>
 
 <div class="container">
-  <!-- कक्षा, प्रपत्र व विषय चयन -->
   <div class="card no-print">
     <div class="grid">
       <div>
@@ -196,14 +197,16 @@
     </div>
   </div>
 
-  <!-- एक्शन बटन -->
   <div class="toolbar no-print">
     <button class="btn btn-outline active" id="viewDetailBtn" onclick="setView('detail')">📋 विषयवार सत्रांक प्रपत्र</button>
     <button class="btn btn-outline" id="viewSummaryBtn" onclick="setView('summary')">📊 समेकित शीट (सभी विषय)</button>
     <button class="btn btn-orange" onclick="addStudent()">+ विद्यार्थी जोड़ें</button>
-    <button class="btn btn-green" onclick="saveData()">💾 डेटा सेव करें</button>
+    <button class="btn btn-green" onclick="triggerBulkUpload()">📤 एक्सेल से बल्क ऐड</button>
+    <button class="btn btn-outline" onclick="downloadSampleExcel()">📄 सैंपल एक्सेल</button>
+    <input type="file" id="bulkExcelFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleBulkUpload(event)">
+    <button class="btn btn-green" onclick="saveData()">💾 सेव</button>
     <button class="btn" id="lockBtn" onclick="toggleLock()">🔓 अनलॉक</button>
-    <button class="btn" onclick="window.print()">🖨️ A4 प्रिंट / PDF</button>
+    <button class="btn" onclick="window.print()">🖨️ प्रिंट / PDF</button>
     <button class="btn btn-green" onclick="exportCSV()">📥 Excel (.csv)</button>
     <button class="btn" onclick="exportBackup()">⬇️ बैकअप</button>
     <button class="btn" onclick="document.getElementById('importFile').click()">⬆️ रिस्टोर</button>
@@ -211,13 +214,11 @@
     <span class="status-bar" id="statusMsg"></span>
   </div>
 
-  <!-- प्रिंट हेडर -->
   <div class="print-header" id="printHeader">
     <h2 style="margin:0; font-size:16px;" id="pSchool">राजकीय उच्च प्राथमिक विद्यालय</h2>
     <p style="margin:4px 0; font-size:12px; font-weight:700;" id="pSub"></p>
   </div>
 
-  <!-- मुख्य सत्रांक तालिका -->
   <div class="table-wrap">
     <table id="marksTable">
       <thead id="tableHead"></thead>
@@ -225,7 +226,6 @@
     </table>
   </div>
 
-  <!-- प्रिंट फुटर -->
   <div class="print-footer">
     <div>विषय अध्यापक के हस्ताक्षर</div>
     <div>कक्षाध्यापक के हस्ताक्षर</div>
@@ -234,7 +234,6 @@
 </div>
 
 <script>
-  // कक्षा 5 व कक्षा 8 के आधिकारिक सत्रांक कॉलम फॉर्मेट
   const CONFIG = {
     '5': {
       forms: ['प्रपत्र 2(अ) राजकीय (CBA लागू)', 'प्रपत्र 2(ब) निजी'],
@@ -292,17 +291,16 @@
     '8': []
   };
   let isLocked = false;
-  let currentView = 'detail'; // 'detail' or 'summary'
+  let currentView = 'detail';
 
-  // माउस स्क्रॉल से नंबर बदलने से रोकना
   document.addEventListener('wheel', function(e) {
     if (document.activeElement.type === 'number') {
       document.activeElement.blur();
     }
   });
 
-  function createEmptyStudent(cls, sr = '', name = '') {
-    const stu = { sr, name, attDays: 180, remarks: {}, marks: {} };
+  function createEmptyStudent(cls, sr = '', name = '', father = '') {
+    const stu = { sr: String(sr || ''), name: String(name || ''), father: String(father || ''), attDays: 180, remarks: {}, marks: {} };
     CONFIG[cls].subjects.forEach(sub => {
       stu.marks[sub.key] = {};
       stu.remarks[sub.key] = '';
@@ -318,8 +316,8 @@
     if (saved) {
       try { dataStore = JSON.parse(saved); } catch (e) {}
     } else {
-      dataStore['5'] = [createEmptyStudent('5', '101', 'राहुल कुमार')];
-      dataStore['8'] = [createEmptyStudent('8', '201', 'पूजा शर्मा')];
+      dataStore['5'] = [createEmptyStudent('5', '101', 'राहुल कुमार', 'रमेश कुमार')];
+      dataStore['8'] = [createEmptyStudent('8', '201', 'पूजा शर्मा', 'सुरेश शर्मा')];
     }
     document.getElementById('schoolName').value = dataStore.meta.schoolName || '';
     document.getElementById('udiseCode').value = dataStore.meta.udiseCode || '';
@@ -386,331 +384,4 @@
     const form = document.getElementById('formSelect').value;
     const subSel = document.getElementById('subjectSelect');
     const subName = subSel.options[subSel.selectedIndex]?.text || '';
-    const school = document.getElementById('schoolName').value || 'राजकीय उच्च प्राथमिक विद्यालय';
-    const udise = document.getElementById('udiseCode').value;
-    const sess = document.getElementById('sessionYear').value;
-    const wd = document.getElementById('workingDays').value;
-    document.getElementById('pSchool').textContent = school + (udise ? ` (UDISE: ${udise})` : '');
-    const viewTitle = currentView === 'detail' ? `विषय: ${subName}` : 'समेकित सत्रांक शीट (सभी विषय)';
-    document.getElementById('pSub').textContent = `कक्षा ${cls} | ${form} | ${viewTitle} | सत्र: ${sess} | कुल कार्य दिवस: ${wd}`;
-  }
-
-  function renderTable() {
-    updatePrintHeader();
-    if (currentView === 'detail') {
-      renderDetailTable();
-    } else {
-      renderSummaryTable();
-    }
-  }
-
-  function renderDetailTable() {
-    const cls = document.getElementById('classSelect').value;
-    const subKey = document.getElementById('subjectSelect').value;
-    const cfg = CONFIG[cls];
-    const students = dataStore[cls];
-    const wd = Math.max(1, parseFloat(document.getElementById('workingDays').value) || 200);
-
-    // 3-पंक्ति वाला आधिकारिक हेडर
-    let h1 = `<tr>
-      <th rowspan="3">क्र.</th>
-      <th rowspan="3">रोल /<br>SR नं.</th>
-      <th rowspan="3">विद्यार्थी का नाम</th>
-      <th rowspan="2" colspan="2">उपस्थिति</th>`;
-    cfg.groups.forEach(g => {
-      h1 += `<th colspan="${g.span}">${g.title}</th>`;
-    });
-    h1 += `<th rowspan="2">सर्वयोग</th>
-      <th colspan="3">सत्रांक</th>
-      <th rowspan="3">विशेष<br>विवरण</th>
-      <th rowspan="3" class="del-col">हटाएँ</th>
-    </tr>`;
-
-    let h2 = `<tr>`;
-    cfg.cols.forEach(c => {
-      h2 += `<th class="sub-th">${c.label}</th>`;
-    });
-    h2 += `<th class="sub-th">15%</th><th class="sub-th">उप.</th><th class="sub-th">योग</th></tr>`;
-
-    let h3 = `<tr>
-      <th class="max-th">दिवस</th>
-      <th class="max-th">%</th>`;
-    cfg.cols.forEach(c => {
-      h3 += `<th class="max-th">${c.max}</th>`;
-    });
-    h3 += `<th class="max-th">100</th>
-      <th class="max-th">15</th>
-      <th class="max-th">5</th>
-      <th class="max-th">20</th>
-    </tr>`;
-
-    document.getElementById('tableHead').innerHTML = h1 + h2 + h3;
-
-    let bodyHtml = '';
-    students.forEach((stu, idx) => {
-      if (!stu.marks[subKey]) {
-        stu.marks[subKey] = {};
-        cfg.cols.forEach(c => stu.marks[subKey][c.key] = c.def);
-      }
-      if (!stu.remarks) stu.remarks = {};
-      const attPct = Math.min(100, Math.round((stu.attDays / wd) * 100));
-      const attMarks = getAttendanceMarks(cls, attPct);
-      const sum100 = getSubjectSum(cls, stu, subKey);
-      const m15 = Math.round((sum100 * 15) / 100);
-      const total20 = Math.min(20, m15 + attMarks);
-      const dis = isLocked ? 'disabled' : '';
-
-      bodyHtml += `<tr>
-        <td>${idx + 1}</td>
-        <td><input type="text" class="sr-input" value="${stu.sr}" ${dis} oninput="updateField(${idx},'sr',this.value)"></td>
-        <td><input type="text" value="${stu.name}" ${dis} oninput="updateField(${idx},'name',this.value)"></td>
-        <td><input type="number" min="0" max="${wd}" value="${stu.attDays}" ${dis} oninput="updateAtt(${idx},this.value)"></td>
-        <td class="calc-cell" id="pct_${idx}">${attPct}%</td>`;
-
-      cfg.cols.forEach(c => {
-        const val = stu.marks[subKey][c.key] ?? 0;
-        bodyHtml += `<td><input type="number" min="0" max="${c.max}" value="${val}" ${dis} oninput="updateCell(${idx},'${subKey}','${c.key}',${c.max},this.value)"></td>`;
-      });
-
-      bodyHtml += `
-        <td class="calc-cell" id="sum_${idx}">${sum100}</td>
-        <td class="calc-cell" id="m15_${idx}">${m15}</td>
-        <td class="calc-cell" id="attm_${idx}">${attMarks}</td>
-        <td class="total-cell" id="tot_${idx}">${total20}</td>
-        <td><input type="text" class="rem-input" value="${stu.remarks[subKey] || ''}" ${dis} oninput="updateRemark(${idx},'${subKey}',this.value)"></td>
-        <td class="del-col"><button class="btn btn-red" style="padding:4px 7px;" ${dis} onclick="deleteStudent(${idx})">✖</button></td>
-      </tr>`;
-    });
-
-    document.getElementById('tableBody').innerHTML = bodyHtml;
-  }
-
-  function renderSummaryTable() {
-    const cls = document.getElementById('classSelect').value;
-    const cfg = CONFIG[cls];
-    const students = dataStore[cls];
-    const wd = Math.max(1, parseFloat(document.getElementById('workingDays').value) || 200);
-
-    let h1 = `<tr>
-      <th rowspan="2">क्र.</th>
-      <th rowspan="2">रोल / SR नं.</th>
-      <th rowspan="2">विद्यार्थी का नाम</th>
-      <th colspan="3">उपस्थिति</th>`;
-    cfg.subjects.forEach(s => {
-      h1 += `<th colspan="2">${s.name}</th>`;
-    });
-    h1 += `</tr><tr>
-      <th class="sub-th">दिवस</th><th class="sub-th">%</th><th class="sub-th">अंक (5)</th>`;
-    cfg.subjects.forEach(() => {
-      h1 += `<th class="sub-th">सर्वयोग (100)</th><th class="sub-th">सत्रांक (20)</th>`;
-    });
-    h1 += `</tr>`;
-    document.getElementById('tableHead').innerHTML = h1;
-
-    let bodyHtml = '';
-    students.forEach((stu, idx) => {
-      const attPct = Math.min(100, Math.round((stu.attDays / wd) * 100));
-      const attMarks = getAttendanceMarks(cls, attPct);
-      bodyHtml += `<tr>
-        <td>${idx + 1}</td>
-        <td>${stu.sr}</td>
-        <td style="text-align:left; padding-left:6px; font-weight:600;">${stu.name}</td>
-        <td>${stu.attDays}</td>
-        <td class="calc-cell">${attPct}%</td>
-        <td class="calc-cell">${attMarks}</td>`;
-
-      cfg.subjects.forEach(s => {
-        const sum100 = getSubjectSum(cls, stu, s.key);
-        const m15 = Math.round((sum100 * 15) / 100);
-        const tot20 = Math.min(20, m15 + attMarks);
-        bodyHtml += `<td>${sum100}</td><td class="total-cell">${tot20}</td>`;
-      });
-      bodyHtml += `</tr>`;
-    });
-    document.getElementById('tableBody').innerHTML = bodyHtml;
-  }
-
-  function updateField(idx, field, val) {
-    const cls = document.getElementById('classSelect').value;
-    dataStore[cls][idx][field] = val;
-  }
-
-  function updateRemark(idx, subKey, val) {
-    const cls = document.getElementById('classSelect').value;
-    if (!dataStore[cls][idx].remarks) dataStore[cls][idx].remarks = {};
-    dataStore[cls][idx].remarks[subKey] = val;
-  }
-
-  function updateAtt(idx, val) {
-    const cls = document.getElementById('classSelect').value;
-    const wd = Math.max(1, parseFloat(document.getElementById('workingDays').value) || 200);
-    let num = Math.max(0, Math.min(wd, parseFloat(val) || 0));
-    dataStore[cls][idx].attDays = num;
-    recalcRow(idx);
-  }
-
-  function updateCell(idx, subKey, colKey, maxVal, val) {
-    const cls = document.getElementById('classSelect').value;
-    let num = parseFloat(val) || 0;
-    if (num < 0) num = 0;
-    if (num > maxVal) {
-      num = maxVal;
-      event.target.value = maxVal;
-    }
-    dataStore[cls][idx].marks[subKey][colKey] = num;
-    recalcRow(idx);
-  }
-
-  function recalcRow(idx) {
-    if (currentView !== 'detail') return renderSummaryTable();
-    const cls = document.getElementById('classSelect').value;
-    const subKey = document.getElementById('subjectSelect').value;
-    const stu = dataStore[cls][idx];
-    const wd = Math.max(1, parseFloat(document.getElementById('workingDays').value) || 200);
-    const attPct = Math.min(100, Math.round((stu.attDays / wd) * 100));
-    const attMarks = getAttendanceMarks(cls, attPct);
-    const sum100 = getSubjectSum(cls, stu, subKey);
-    const m15 = Math.round((sum100 * 15) / 100);
-    const total20 = Math.min(20, m15 + attMarks);
-
-    document.getElementById(`pct_${idx}`).textContent = attPct + '%';
-    document.getElementById(`sum_${idx}`).textContent = sum100;
-    document.getElementById(`m15_${idx}`).textContent = m15;
-    document.getElementById(`attm_${idx}`).textContent = attMarks;
-    document.getElementById(`tot_${idx}`).textContent = total20;
-  }
-
-  function recalcAll() {
-    if (currentView === 'summary') return renderSummaryTable();
-    const cls = document.getElementById('classSelect').value;
-    dataStore[cls].forEach((_, idx) => recalcRow(idx));
-    updatePrintHeader();
-  }
-
-  function addStudent() {
-    if (isLocked) return alert('पहले डेटा अनलॉक करें!');
-    const cls = document.getElementById('classSelect').value;
-    dataStore[cls].push(createEmptyStudent(cls, '', ''));
-    renderTable();
-  }
-
-  function deleteStudent(idx) {
-    if (isLocked) return;
-    const cls = document.getElementById('classSelect').value;
-    if (confirm('क्या आप इस विद्यार्थी को हटाना चाहते हैं?')) {
-      dataStore[cls].splice(idx, 1);
-      renderTable();
-    }
-  }
-
-  function toggleLock() {
-    isLocked = !isLocked;
-    const btn = document.getElementById('lockBtn');
-    btn.textContent = isLocked ? '🔒 लॉक है' : '🔓 अनलॉक';
-    btn.style.background = isLocked ? '#C62828' : '#0F2B5B';
-    renderTable();
-  }
-
-  function saveData() {
-    dataStore.meta = {
-      schoolName: document.getElementById('schoolName').value,
-      udiseCode: document.getElementById('udiseCode').value,
-      workingDays: document.getElementById('workingDays').value,
-      sessionYear: document.getElementById('sessionYear').value
-    };
-    localStorage.setItem('rbse_sessional_v2_5_8', JSON.stringify(dataStore));
-    const msg = document.getElementById('statusMsg');
-    msg.textContent = '✅ डेटा सुरक्षित हो गया!';
-    setTimeout(() => msg.textContent = '', 3000);
-  }
-
-  function exportCSV() {
-    const cls = document.getElementById('classSelect').value;
-    const cfg = CONFIG[cls];
-    const wd = Math.max(1, parseFloat(document.getElementById('workingDays').value) || 200);
-    let rows = [];
-
-    if (currentView === 'detail') {
-      const subKey = document.getElementById('subjectSelect').value;
-      const subName = document.getElementById('subjectSelect').options[document.getElementById('subjectSelect').selectedIndex].text;
-      let headers = ['क्र.सं.', 'रोल/SR नं.', 'विद्यार्थी का नाम', 'उपस्थिति दिवस', 'उपस्थिति %'];
-      cfg.cols.forEach(c => headers.push(c.label.replace(/<br>/g, ' ') + ` (${c.max})`));
-      headers.push('सर्वयोग (100)', '15% (15)', 'उपस्थिति अंक (5)', 'सत्रांक योग (20)', 'विशेष विवरण');
-      rows.push(headers.join(','));
-
-      dataStore[cls].forEach((stu, idx) => {
-        const attPct = Math.min(100, Math.round((stu.attDays / wd) * 100));
-        const attMarks = getAttendanceMarks(cls, attPct);
-        const sum100 = getSubjectSum(cls, stu, subKey);
-        const m15 = Math.round((sum100 * 15) / 100);
-        const tot20 = Math.min(20, m15 + attMarks);
-        let r = [idx + 1, `"${stu.sr}"`, `"${stu.name}"`, stu.attDays, attPct + '%'];
-        cfg.cols.forEach(c => r.push((stu.marks[subKey] && stu.marks[subKey][c.key]) || 0));
-        r.push(sum100, m15, attMarks, tot20, `"${(stu.remarks && stu.remarks[subKey]) || ''}"`);
-        rows.push(r.join(','));
-      });
-      downloadCSV(rows.join('\n'), `Class_${cls}_${subKey}_Sessional.csv`);
-    } else {
-      let headers = ['क्र.सं.', 'रोल/SR नं.', 'विद्यार्थी का नाम', 'उपस्थिति दिवस', 'उपस्थिति %', 'उपस्थिति अंक (5)'];
-      cfg.subjects.forEach(s => { headers.push(`${s.name} सर्वयोग(100)`, `${s.name} सत्रांक(20)`); });
-      rows.push(headers.join(','));
-
-      dataStore[cls].forEach((stu, idx) => {
-        const attPct = Math.min(100, Math.round((stu.attDays / wd) * 100));
-        const attMarks = getAttendanceMarks(cls, attPct);
-        let r = [idx + 1, `"${stu.sr}"`, `"${stu.name}"`, stu.attDays, attPct + '%', attMarks];
-        cfg.subjects.forEach(s => {
-          const sum100 = getSubjectSum(cls, stu, s.key);
-          const tot20 = Math.min(20, Math.round((sum100 * 15) / 100) + attMarks);
-          r.push(sum100, tot20);
-        });
-        rows.push(r.join(','));
-      });
-      downloadCSV(rows.join('\n'), `Class_${cls}_All_Subjects_Summary.csv`);
-    }
-  }
-
-  function downloadCSV(content, filename) {
-    const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
-  }
-
-  function exportBackup() {
-    saveData();
-    const blob = new Blob([JSON.stringify(dataStore, null, 2)], { type: 'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Sessional_Backup_5_8.json`;
-    link.click();
-  }
-
-  function importBackup(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      try {
-        dataStore = JSON.parse(ev.target.result);
-        localStorage.setItem('rbse_sessional_v2_5_8', JSON.stringify(dataStore));
-        init();
-        alert('बैकअप सफलतापूर्वक रिस्टोर हो गया!');
-      } catch (err) {
-        alert('फ़ाइल गलत है!');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-
-  init();
-</script>
-</body>
-</html>
+    const school = document.
