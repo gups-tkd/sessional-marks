@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sessional-marks-v5';
+const CACHE_NAME = 'sessional-marks-v6';
 const ASSETS = [
   './',
   './index.html',
